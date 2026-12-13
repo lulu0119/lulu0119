@@ -13,6 +13,9 @@ concurrency:
 
 permissions:
   contents: write
+  deployments: read
+  issues: read
+  pull-requests: read
 
 jobs:
   metrics:
@@ -27,6 +30,8 @@ jobs:
           base: header, activity, community, repositories
           template: classic
           config_timezone: Asia/Shanghai
+          debug: yes
+          retries_delay: 10
           plugins_errors_fatal: yes
           output_action: none
           plugin_isocalendar: yes
