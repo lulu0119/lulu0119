@@ -1,0 +1,51 @@
+name: metrics
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: metrics-image
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Generate metrics
+        uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6
+        with:
+          token: ${{ github.token }}
+          user: ${{ github.repository_owner }}
+          base: header, activity, community, repositories
+          template: classic
+          config_timezone: Asia/Shanghai
+          plugins_errors_fatal: yes
+          output_action: none
+          plugin_isocalendar: yes
+          plugin_isocalendar_duration: full-year
+          plugin_languages: yes
+          plugin_languages_limit: 8
+          plugin_languages_sections: most-used
+          plugin_languages_colors: github
+          plugin_languages_threshold: 0%
+          plugin_notable: yes
+          plugin_notable_repositories: no
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Publish metrics
+        run: |
+          git switch --orphan ci-generated-metrics
+          sudo install -m 644 /metrics_renders/github-metrics.svg .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add github-metrics.svg
+          git commit -m "chore(profile): Update metrics image"
+          git push --force origin ci-generated-metrics
